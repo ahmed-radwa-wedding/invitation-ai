@@ -526,3 +526,90 @@ img { display: block; max-width: 100%; }
   .hero-img, .hero-text, .scroll-cue, .env-seal { animation: none !important; }
   .env, .env-flap, .env-letter, .env-seal { transition-duration: .01ms !important; }
 }
+
+/* ---------- inline forms ---------- */
+
+.inv-form { display: flex; flex-direction: column; gap: 14px; text-align: start; margin-top: 6px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > span { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+.field input {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #d9c9a0;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.field input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+.choice { display: flex; gap: 10px; }
+.choice button {
+  flex: 1;
+  min-height: 48px;
+  border: 1px solid var(--wine);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--wine);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.choice button.on { background: var(--wine); color: #fff; }
+
+.btn.wide { width: 100%; margin-top: 4px; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+.pick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border: 1px dashed var(--gold);
+  border-radius: 10px;
+  background: #fffdf8;
+  color: var(--wine);
+  font-weight: 600;
+  cursor: pointer;
+}
+.pick input { display: none; }
+
+.hint { margin: 0; font-size: 13px; color: var(--muted); }
+
+.uploads { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.uploads li { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.uploads .row { display: flex; justify-content: space-between; gap: 10px; }
+.uploads .bar { height: 5px; border-radius: 3px; background: #efe4cc; overflow: hidden; }
+.uploads .bar i { display: block; height: 100%; width: 0; background: var(--wine); transition: width .2s ease; }
+.uploads .ok .bar i { background: #2d6a4f; }
+.uploads .fail .bar i { background: #b3261e; }
+.uploads .state { color: var(--muted); font-size: 12px; }
+.uploads .ok .state { color: #2d6a4f; }
+.uploads .fail .state { color: #b3261e; }
+
+.form-msg { margin: 0; min-height: 18px; font-size: 14px; color: #b3261e; }
+.form-msg.ok { color: #2d6a4f; }
+
+.form-done { text-align: center; padding: 10px 0; }
+.done-title { font-family: "Great Vibes", "Cormorant Garamond", cursive; font-size: 34px; color: var(--wine); margin: 0 0 6px; }
+.form-done p { margin: 0; }
+
+/* ---------- admin page ---------- */
+
+.admin { max-width: 900px; margin: 0 auto; padding: 20px 14px 60px; }
+.admin h1 { font-family: "Great Vibes", "Cormorant Garamond", cursive; font-weight: 400; font-size: 40px; color: var(--wine); margin: 6px 0 4px; }
+.admin .sub { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+.admin .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+.admin .tile { background: #fff; border: 1px solid var(--gold-soft); border-radius: 12px; padding: 12px; text-align: center; }
+.admin .tile b { display: block; font-size: 26px; color: var(--wine); }
+.admin .tile span { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.admin table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--gold-soft); border-radius: 10px; overflow: hidden; font-size: 15px; }
+.admin th, .admin td { padding: 10px 8px; text-align: start; border-bottom: 1px solid #f0e6d2; vertical-align: top; }
+.admin th { background: #fbf3e4; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--wine); }
+.admin td.num { text-align: end; }
+.admin .files a { display: block; padding: 8px 0; border-bottom: 1px solid #f0e6d2; color: var(--wine); }
+.admin .files a small { color: var(--muted); }
+.admin .err { background: #fdecea; border: 1px solid #f5c6c2; color: #b3261e; padding: 12px; border-radius: 10px; }
+.admin .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
