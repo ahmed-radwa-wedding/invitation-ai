@@ -172,3 +172,179 @@
     });
   }
 })();
+
+/* ---------- RSVP and guest uploads (Supabase) ---------- */
+
+(function () {
+  'use strict';
+
+  var SUPA = 'https://wddzdsmjdejjrfbipztz.supabase.co';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndkZHpkc21qZGVqanJmYmlwenR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3ODA2NzgsImV4cCI6MjExMzM1NjY3OH0.iM7kIj2G-GWzqSpfLGnJCei5HZmTok04oBYmvie3bEE';
+  var MAX_MB = 25;
+  var MAX_FILES = 10;
+
+  var form = document.getElementById('rsvpForm');
+  if (!form) return;
+
+  var choice = document.getElementById('choice');
+  var attending = 'yes';
+  var guestsField = document.getElementById('guestsField');
+  var msg = document.getElementById('rsvpMsg');
+  var submit = document.getElementById('rsvpSubmit');
+
+  choice.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-v]') : null;
+    if (!b) return;
+    attending = b.getAttribute('data-v');
+    Array.prototype.forEach.call(choice.querySelectorAll('button'), function (x) {
+      x.classList.toggle('on', x === b);
+    });
+    guestsField.style.display = attending === 'yes' ? '' : 'none';
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    msg.textContent = '';
+    msg.classList.remove('ok');
+    var name = form.name.value.trim();
+    if (!name) { msg.textContent = 'Please write your name.'; form.name.focus(); return; }
+    var guests = attending === 'yes' ? Math.max(1, Math.min(30, parseInt(form.guests.value, 10) || 1)) : 0;
+    submit.disabled = true;
+    submit.textContent = 'Sending...';
+
+    fetch(SUPA + '/rest/v1/rsvp', {
+      method: 'POST',
+      headers: {
+        'apikey': KEY,
+        'Authorization': 'Bearer ' + KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({
+        name: name,
+        attending: attending === 'yes',
+        guests: guests,
+        note: form.note.value.trim() || null
+      })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('bad status ' + r.status);
+      form.hidden = true;
+      var done = document.getElementById('rsvpDone');
+      document.getElementById('rsvpDoneText').textContent =
+        attending === 'yes'
+          ? 'Your reply is with us, ' + name + '. We cannot wait to celebrate with you.'
+          : 'Thank you for letting us know, ' + name + '. You will be missed.';
+      done.hidden = false;
+    }).catch(function () {
+      submit.disabled = false;
+      submit.textContent = 'Send RSVP';
+      msg.textContent = 'That did not go through. Please check your connection and try again.';
+    });
+  });
+
+  /* ---------- uploads ---------- */
+
+  var upForm = document.getElementById('upForm');
+  var filesInput = document.getElementById('files');
+  var list = document.getElementById('uploads');
+  var upMsg = document.getElementById('upMsg');
+  var upSubmit = document.getElementById('upSubmit');
+  var pickText = document.getElementById('pickText');
+  var picked = [];
+
+  function human(bytes) {
+    if (bytes > 1048576) return (bytes / 1048576).toFixed(1) + ' MB';
+    return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+  }
+
+  filesInput.addEventListener('change', function () {
+    upMsg.textContent = '';
+    picked = Array.prototype.slice.call(filesInput.files || []).slice(0, MAX_FILES);
+    list.innerHTML = '';
+    picked.forEach(function (f, i) {
+      var li = document.createElement('li');
+      li.id = 'u' + i;
+      li.innerHTML = '<span class="row"><bdi></bdi><span class="state"></span></span><span class="bar"><i></i></span>';
+      li.querySelector('bdi').textContent = f.name;
+      var state = li.querySelector('.state');
+      if (f.size > MAX_MB * 1048576) {
+        li.className = 'fail';
+        state.textContent = 'too big (' + human(f.size) + ')';
+      } else {
+        state.textContent = human(f.size) + ' ready';
+      }
+      list.appendChild(li);
+    });
+    var usable = picked.filter(function (f) { return f.size <= MAX_MB * 1048576; });
+    pickText.textContent = picked.length ? picked.length + ' file' + (picked.length > 1 ? 's' : '') + ' chosen' : 'Choose photos or videos';
+    upSubmit.disabled = usable.length === 0;
+  });
+
+  function uploadOne(file, li) {
+    return new Promise(function (resolve, reject) {
+      var who = (upForm.who.value.trim() || 'guest').replace(/[^\p{L}\p{N}]/gu, '').slice(0, 20) || 'guest';
+      var ext = (file.name.split('.').pop() || 'bin').replace(/[^a-z0-9]/gi, '').slice(0, 6) || 'bin';
+      var path = new Date().toISOString().slice(0, 10) + '/' + who + '-' + Math.random().toString(36).slice(2, 8) + '-' + Date.now() + '.' + ext;
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', SUPA + '/storage/v1/object/guest-media/' + encodeURIComponent(path));
+      xhr.setRequestHeader('apikey', KEY);
+      xhr.setRequestHeader('Authorization', 'Bearer ' + KEY);
+      xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+      xhr.upload.onprogress = function (e) {
+        if (!e.lengthComputable) return;
+        li.querySelector('.bar i').style.width = Math.round((e.loaded / e.total) * 100) + '%';
+        li.querySelector('.state').textContent = Math.round((e.loaded / e.total) * 100) + '%';
+      };
+      xhr.onload = function () {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          li.className = 'ok';
+          li.querySelector('.bar i').style.width = '100%';
+          li.querySelector('.state').textContent = 'sent';
+          resolve();
+        } else {
+          li.className = 'fail';
+          li.querySelector('.state').textContent = 'failed';
+          reject(new Error('status ' + xhr.status));
+        }
+      };
+      xhr.onerror = function () {
+        li.className = 'fail';
+        li.querySelector('.state').textContent = 'failed';
+        reject(new Error('network'));
+      };
+      xhr.send(file);
+    });
+  }
+
+  upForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var usable = picked.filter(function (f) { return f.size <= MAX_MB * 1048576; });
+    if (!usable.length) return;
+    upMsg.textContent = '';
+    upMsg.classList.remove('ok');
+    upSubmit.disabled = true;
+    upSubmit.textContent = 'Sending...';
+    var failed = 0;
+    var chain = Promise.resolve();
+    usable.forEach(function (f) {
+      var idx = picked.indexOf(f);
+      var li = document.getElementById('u' + idx);
+      chain = chain.then(function () {
+        return uploadOne(f, li).catch(function () { failed++; });
+      });
+    });
+    chain.then(function () {
+      upSubmit.textContent = 'Send to the hosts';
+      upSubmit.disabled = false;
+      if (failed === 0) {
+        upMsg.classList.add('ok');
+        upMsg.textContent = 'Thank you, your files are with the hosts.';
+        filesInput.value = '';
+        picked = [];
+        pickText.textContent = 'Choose photos or videos';
+      } else {
+        upMsg.textContent = failed + ' file' + (failed > 1 ? 's' : '') + ' did not go through. Please try again.';
+      }
+    });
+  });
+})();
