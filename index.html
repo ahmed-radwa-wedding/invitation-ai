@@ -6,12 +6,11 @@
 <title>Ahmed &amp; Radwa | Wedding Invitation</title>
 <meta name="description" content="You are invited to the wedding of Ahmed and Radwa, Thursday 24 December 2026, 8:00 PM, Zeezit Hall, Kafr Tanah, Mansoura.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://ahmed-radwa-wedding.github.io/invitation-ai/">
 <meta property="og:title" content="Ahmed &amp; Radwa | Wedding Invitation">
 <meta property="og:description" content="Thursday 24 December 2026, 8:00 PM, Zeezit Hall, Kafr Tanah, Mansoura.">
-<meta property="og:image" content="https://ahmed-radwa-wedding.github.io/invitation-ai/preview.jpg">
+<meta property="og:image" content="preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://ahmed-radwa-wedding.github.io/invitation-ai/preview.jpg">
+<meta name="twitter:image" content="preview.jpg">
 <meta name="theme-color" content="#5c1420">
 <noscript><style>.env{display:none!important}body.locked{overflow:auto!important}</style></noscript>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -99,17 +98,49 @@
     <div class="card">
       <h2>RSVP</h2>
       <p>Please let us know if you can join us, and how many of you are coming.</p>
-      <a class="btn solid" href="https://docs.google.com/forms/d/e/1FAIpQLSevasAOTD31O8a_Nytmzh6etacwtyD5aP2oZW52cHmacffUUQ/viewform" target="_blank" rel="noopener noreferrer">Reply now</a>
-      <p class="fine">Opens in a new tab. Takes about a minute.</p>
+      <form class="inv-form" id="rsvpForm" novalidate>
+        <label class="field"><span>Your name</span>
+          <input name="name" type="text" maxlength="120" required autocomplete="name">
+        </label>
+        <div class="field"><span>Will you attend?</span>
+          <div class="choice" id="choice">
+            <button type="button" data-v="yes" class="on">Joyfully attending</button>
+            <button type="button" data-v="no">Regretfully declining</button>
+          </div>
+        </div>
+        <label class="field" id="guestsField"><span>Number of guests, including you</span>
+          <input name="guests" type="number" min="1" max="30" value="1" inputmode="numeric">
+        </label>
+        <label class="field"><span>A note for the couple (optional)</span>
+          <input name="note" type="text" maxlength="1000">
+        </label>
+        <button class="btn solid wide" type="submit" id="rsvpSubmit">Send RSVP</button>
+        <p class="form-msg" id="rsvpMsg" role="status" aria-live="polite"></p>
+      </form>
+      <div class="form-done" id="rsvpDone" hidden>
+        <p class="done-title">Thank you</p>
+        <p id="rsvpDoneText"></p>
+      </div>
     </div>
   </section>
 
   <section class="block reveal" id="photos">
     <div class="card">
       <h2>Share your photos</h2>
-      <p>If you take photos or videos on the day, send them to us here. Only the hosts will see them.</p>
-      <a class="btn solid" href="https://docs.google.com/forms/d/e/1FAIpQLScPYzmXzUtUbWZbE4d6xV4Jiq_doXd2lm2wrONPSoKwcoQ2Yw/viewform" target="_blank" rel="noopener noreferrer">Upload memories</a>
-      <p class="fine">Google asks guests to sign in with a Google account before uploading.</p>
+      <p>Add photos or videos from the day. Only the hosts can see them.</p>
+      <form class="inv-form" id="upForm">
+        <label class="field"><span>Your name (optional)</span>
+          <input name="who" type="text" maxlength="60">
+        </label>
+        <label class="pick" id="pickLabel">
+          <input type="file" id="files" accept="image/*,video/*" multiple>
+          <span id="pickText">Choose photos or videos</span>
+        </label>
+        <p class="hint">Up to 10 files, 25 MB each.</p>
+        <ul class="uploads" id="uploads"></ul>
+        <button class="btn solid wide" type="submit" id="upSubmit" disabled>Send to the hosts</button>
+        <p class="form-msg" id="upMsg" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 
